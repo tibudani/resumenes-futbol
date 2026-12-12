@@ -245,11 +245,38 @@ for (const source of config.sources) {
   console.log(`✓ ${source.label}: ${items.length} vídeos leídos, ${ok} resúmenes (${JSON.stringify(dropped)})`);
 }
 
+// ── Disponibilidad: oculta lo bloqueado en el país configurado y marca lo no incrustable ──
+const COUNTRY = (config.country || 'ES').toUpperCase();
+async function checkAvailability(list) {
+  if (!API_KEY) return;
+  const week = Date.now() - 7 * 864e5;
+  const todo = list.filter((v) => !v.ck || new Date(v.d).getTime() > week);
+  for (let i = 0; i < todo.length; i += 50) {
+    const batch = todo.slice(i, i + 50);
+    const res = await fetch(
+      `https://www.googleapis.com/youtube/v3/videos?part=contentDetails,status&id=${batch.map((v) => v.id).join(',')}&key=${API_KEY}`,
+    );
+    if (!res.ok) { console.error(`Disponibilidad: HTTP ${res.status}`); return; }
+    const found = new Map(((await res.json()).items || []).map((it) => [it.id, it]));
+    for (const v of batch) {
+      const it = found.get(v.id);
+      delete v.b; delete v.e;
+      if (!it) { v.b = 1; v.ck = 1; continue; } // borrado o privado
+      const rr = it.contentDetails?.regionRestriction;
+      if (rr && ((rr.blocked || []).includes(COUNTRY) || (rr.allowed && !rr.allowed.includes(COUNTRY)))) v.b = 1;
+      if (it.status?.embeddable === false) v.e = 0;
+      v.ck = 1;
+    }
+  }
+  console.log(`Disponibilidad comprobada para ${todo.length} vídeos (país ${COUNTRY}).`);
+}
+
 const videos = [...byId.values()].sort((a, b) => (a.d < b.d ? 1 : -1));
+await checkAvailability(videos);
 await writeFile(
   dataPath,
   JSON.stringify({ updated: new Date().toISOString(), videos }),
 );
 await writeFile(join(ROOT, 'competitions.json'), JSON.stringify(config.competitions));
-console.log(`Total: ${videos.length} resúmenes (${added} nuevos).`);
+console.log(`Total: ${videos.length} resúmenes (${added} nuevos), ${videos.filter((v) => v.b).length} bloqueados en ${COUNTRY}.`);
 if (failures === config.sources.length) process.exit(1);

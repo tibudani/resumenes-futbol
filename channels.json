@@ -137,30 +137,7 @@
           "match": "conference league|\\buecl\\b"
         }
       ]
-    },
-    {
-      "label": "CBS Sports Golazo",
-      "channelId": "UCET00YnetHT7tOpu12v8jxg",
-      "requireHighlight": true,
-      "note": "Poseedor de derechos (EE. UU.): cubre Premier League y competiciones UEFA, que los canales oficiales no publican partido a partido.",
-      "rules": [
-        {
-          "comp": "premier",
-          "match": "premier league"
-        },
-        {
-          "comp": "ucl",
-          "match": "champions league|\\bucl\\b"
-        },
-        {
-          "comp": "uel",
-          "match": "europa league"
-        },
-        {
-          "comp": "uecl",
-          "match": "conference league"
-        }
-      ]
     }
-  ]
+  ],
+  "country": "ES"
 }

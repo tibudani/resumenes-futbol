@@ -109,6 +109,7 @@
           <span class="chip">${esc(v.s)}</span>
           ${v.md ? `<span class="chip">J${v.md}</span>` : ''}
           <span class="chip">${fmtDate(v.d)}</span>
+          ${v.e === 0 ? '<span class="chip">YouTube ↗</span>' : ''}
         </div>
       </div>
     </button>`;
@@ -127,6 +128,7 @@
   function openVideo(id) {
     const v = videos.find((x) => x.id === id);
     if (!v) return;
+    if (v.e === 0) { window.open(`https://www.youtube.com/watch?v=${id}`, '_blank', 'noopener'); return; }
     lastFocus = document.activeElement;
     els.player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
     els.mTitle.textContent = `${v.h}${v.sc && !els.nospoil.checked ? ` ${v.sc[0]}–${v.sc[1]} ` : ' vs '}${v.a}`;
@@ -179,7 +181,7 @@
         fetch('videos.json', { cache: 'no-cache' }).then((r) => r.json()),
         fetch('competitions.json', { cache: 'no-cache' }).then((r) => r.json()),
       ]);
-      videos = v.videos || [];
+      videos = (v.videos || []).filter((x) => !x.b); // oculta los bloqueados en tu país
       comps = c || {};
       els.updated.textContent = v.updated
         ? `${videos.length.toLocaleString('es-ES')} resúmenes · actualizado el ${new Date(v.updated).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })}`
