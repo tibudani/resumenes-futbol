@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resúmenes de fútbol</title>
+  <meta name="description" content="Resúmenes de partidos de las principales ligas, enlazados desde los canales oficiales de YouTube.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1><span class="ball" aria-hidden="true">⚽</span> Resúmenes de fútbol</h1>
+      <p class="sub" id="updated">Cargando…</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form class="filters" id="filters" role="search" autocomplete="off" onsubmit="return false">
+      <label class="search">
+        <span class="sr">Buscar</span>
+        <input type="search" id="q" placeholder="Buscar equipo, jornada o título…">
+      </label>
+      <label>
+        <span>Competición</span>
+        <select id="comp"></select>
+      </label>
+      <label>
+        <span>Temporada</span>
+        <select id="season"></select>
+      </label>
+      <label>
+        <span>Equipo</span>
+        <select id="team"></select>
+      </label>
+      <label>
+        <span>Jornada</span>
+        <select id="md"></select>
+      </label>
+      <label>
+        <span>Orden</span>
+        <select id="order">
+          <option value="new">Más recientes</option>
+          <option value="old">Más antiguos</option>
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="nospoil"> <span>Sin spoilers</span>
+      </label>
+      <button type="button" id="reset" class="ghost">Limpiar</button>
+    </form>
+
+    <p class="count" id="count" aria-live="polite"></p>
+    <section class="grid" id="grid" aria-label="Resultados"></section>
+    <div class="more"><button id="more" class="primary" hidden>Mostrar más</button></div>
+    <p class="empty" id="empty" hidden></p>
+  </main>
+
+  <footer class="wrap foot">
+    Los vídeos se reproducen desde YouTube y pertenecen a sus canales oficiales.
+    Esta web sólo los enlaza y no aloja ningún contenido.
+  </footer>
+
+  <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Reproductor">
+    <div class="modal-box">
+      <button class="close" id="close" aria-label="Cerrar">✕</button>
+      <div class="player" id="player"></div>
+      <div class="modal-info">
+        <strong id="m-title"></strong>
+        <span id="m-meta"></span>
+        <a id="m-yt" target="_blank" rel="noopener noreferrer">Abrir en YouTube ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

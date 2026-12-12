@@ -1,0 +1,166 @@
+{
+  "competitions": {
+    "laliga": {
+      "name": "LaLiga",
+      "country": "España",
+      "flag": "🇪🇸",
+      "order": 1
+    },
+    "laliga2": {
+      "name": "LaLiga Hypermotion",
+      "country": "España",
+      "flag": "🇪🇸",
+      "order": 2
+    },
+    "premier": {
+      "name": "Premier League",
+      "country": "Inglaterra",
+      "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+      "order": 3
+    },
+    "seriea": {
+      "name": "Serie A",
+      "country": "Italia",
+      "flag": "🇮🇹",
+      "order": 4
+    },
+    "bundesliga": {
+      "name": "Bundesliga",
+      "country": "Alemania",
+      "flag": "🇩🇪",
+      "order": 5
+    },
+    "bundesliga2": {
+      "name": "2. Bundesliga",
+      "country": "Alemania",
+      "flag": "🇩🇪",
+      "order": 6
+    },
+    "ligue1": {
+      "name": "Ligue 1",
+      "country": "Francia",
+      "flag": "🇫🇷",
+      "order": 7
+    },
+    "ucl": {
+      "name": "Champions League",
+      "country": "UEFA",
+      "flag": "🇪🇺",
+      "order": 8
+    },
+    "uel": {
+      "name": "Europa League",
+      "country": "UEFA",
+      "flag": "🇪🇺",
+      "order": 9
+    },
+    "uecl": {
+      "name": "Conference League",
+      "country": "UEFA",
+      "flag": "🇪🇺",
+      "order": 10
+    }
+  },
+  "sources": [
+    {
+      "label": "LALIGA",
+      "channelId": "UCTv-XvfzLX3i4IGWAm4sbmA",
+      "rules": [
+        {
+          "comp": "laliga2",
+          "match": "hypermotion"
+        },
+        {
+          "comp": "laliga",
+          "default": true
+        }
+      ]
+    },
+    {
+      "label": "Premier League",
+      "channelId": "UCG5qGWdu8nIRZqJ_GgDwQ-w",
+      "rules": [
+        {
+          "comp": "premier",
+          "default": true
+        }
+      ]
+    },
+    {
+      "label": "Serie A",
+      "channelId": "UCBJeMCIeLQos7wacox4hmLQ",
+      "rules": [
+        {
+          "comp": "seriea",
+          "default": true
+        }
+      ]
+    },
+    {
+      "label": "Bundesliga",
+      "channelId": "UC6UL29enLNe4mqwTfAyeNuw",
+      "rules": [
+        {
+          "comp": "bundesliga2",
+          "match": "bundesliga 2(?!\\d)|2\\. ?bundesliga"
+        },
+        {
+          "comp": "bundesliga",
+          "default": true
+        }
+      ]
+    },
+    {
+      "label": "Ligue 1",
+      "channelId": "UCQsH5XtIc9hONE1BQjucM0g",
+      "rules": [
+        {
+          "comp": "ligue1",
+          "default": true
+        }
+      ]
+    },
+    {
+      "label": "UEFA",
+      "channelId": "UCyGa1YEx9ST66rYrJTGIKOw",
+      "rules": [
+        {
+          "comp": "ucl",
+          "match": "champions league|\\bucl\\b"
+        },
+        {
+          "comp": "uel",
+          "match": "europa league|\\buel\\b"
+        },
+        {
+          "comp": "uecl",
+          "match": "conference league|\\buecl\\b"
+        }
+      ]
+    },
+    {
+      "label": "CBS Sports Golazo",
+      "channelId": "UCET00YnetHT7tOpu12v8jxg",
+      "requireHighlight": true,
+      "note": "Poseedor de derechos (EE. UU.): cubre Premier League y competiciones UEFA, que los canales oficiales no publican partido a partido.",
+      "rules": [
+        {
+          "comp": "premier",
+          "match": "premier league"
+        },
+        {
+          "comp": "ucl",
+          "match": "champions league|\\bucl\\b"
+        },
+        {
+          "comp": "uel",
+          "match": "europa league"
+        },
+        {
+          "comp": "uecl",
+          "match": "conference league"
+        }
+      ]
+    }
+  ]
+}
