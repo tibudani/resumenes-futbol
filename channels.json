@@ -1,143 +1,426 @@
 {
-  "competitions": {
-    "laliga": {
-      "name": "LaLiga",
-      "country": "España",
-      "flag": "🇪🇸",
-      "order": 1
-    },
-    "laliga2": {
-      "name": "LaLiga Hypermotion",
-      "country": "España",
-      "flag": "🇪🇸",
-      "order": 2
-    },
-    "premier": {
-      "name": "Premier League",
-      "country": "Inglaterra",
-      "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
-      "order": 3
-    },
-    "seriea": {
-      "name": "Serie A",
-      "country": "Italia",
-      "flag": "🇮🇹",
-      "order": 4
-    },
-    "bundesliga": {
-      "name": "Bundesliga",
-      "country": "Alemania",
-      "flag": "🇩🇪",
-      "order": 5
-    },
-    "bundesliga2": {
-      "name": "2. Bundesliga",
-      "country": "Alemania",
-      "flag": "🇩🇪",
-      "order": 6
-    },
-    "ligue1": {
-      "name": "Ligue 1",
-      "country": "Francia",
-      "flag": "🇫🇷",
-      "order": 7
-    },
-    "ucl": {
-      "name": "Champions League",
-      "country": "UEFA",
-      "flag": "🇪🇺",
-      "order": 8
-    },
-    "uel": {
-      "name": "Europa League",
-      "country": "UEFA",
-      "flag": "🇪🇺",
-      "order": 9
-    },
-    "uecl": {
-      "name": "Conference League",
-      "country": "UEFA",
-      "flag": "🇪🇺",
-      "order": 10
-    }
+ "competitions": {
+  "laliga": {
+   "name": "LaLiga",
+   "country": "España",
+   "flag": "🇪🇸",
+   "order": 1
   },
-  "sources": [
+  "laliga2": {
+   "name": "LaLiga Hypermotion",
+   "country": "España",
+   "flag": "🇪🇸",
+   "order": 2
+  },
+  "premier": {
+   "name": "Premier League",
+   "country": "Inglaterra",
+   "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+   "order": 3
+  },
+  "seriea": {
+   "name": "Serie A",
+   "country": "Italia",
+   "flag": "🇮🇹",
+   "order": 4
+  },
+  "bundesliga": {
+   "name": "Bundesliga",
+   "country": "Alemania",
+   "flag": "🇩🇪",
+   "order": 5
+  },
+  "bundesliga2": {
+   "name": "2. Bundesliga",
+   "country": "Alemania",
+   "flag": "🇩🇪",
+   "order": 6
+  },
+  "ligue1": {
+   "name": "Ligue 1",
+   "country": "Francia",
+   "flag": "🇫🇷",
+   "order": 7
+  },
+  "ucl": {
+   "name": "Champions League",
+   "country": "UEFA",
+   "flag": "🇪🇺",
+   "order": 8
+  },
+  "uel": {
+   "name": "Europa League",
+   "country": "UEFA",
+   "flag": "🇪🇺",
+   "order": 9
+  },
+  "uecl": {
+   "name": "Conference League",
+   "country": "UEFA",
+   "flag": "🇪🇺",
+   "order": 10
+  },
+  "serieb": {
+   "name": "Serie B",
+   "country": "Italia",
+   "flag": "🇮🇹",
+   "order": 51
+  },
+  "ligue2": {
+   "name": "Ligue 2",
+   "country": "Francia",
+   "flag": "🇫🇷",
+   "order": 14
+  },
+  "ligaf": {
+   "name": "Liga F",
+   "country": "España",
+   "flag": "🇪🇸",
+   "order": 15
+  },
+  "mundial": {
+   "name": "Mundial de selecciones",
+   "country": "FIFA",
+   "flag": "🌍",
+   "order": 16,
+   "yearly": true
+  },
+  "mundial_clubes": {
+   "name": "Mundial de Clubes / Intercontinental",
+   "country": "FIFA",
+   "flag": "🌍",
+   "order": 17,
+   "yearly": true
+  },
+  "eurocopa": {
+   "name": "Eurocopa y Nations League",
+   "country": "UEFA",
+   "flag": "🇪🇺",
+   "order": 18,
+   "yearly": true
+  },
+  "clasificacion": {
+   "name": "Clasificaciones y amistosos",
+   "country": "Selecciones",
+   "flag": "🌐",
+   "order": 19,
+   "yearly": true
+  },
+  "americas": {
+   "name": "Torneos de América (Concacaf, Copa América…)",
+   "country": "América",
+   "flag": "🌎",
+   "order": 20,
+   "yearly": true
+  },
+  "sub": {
+   "name": "Selecciones sub (sub-17, sub-19, sub-21…)",
+   "country": "Selecciones",
+   "flag": "🧒",
+   "order": 21,
+   "yearly": true
+  },
+  "femenino": {
+   "name": "Selecciones femeninas",
+   "country": "Selecciones",
+   "flag": "♀️",
+   "order": 22,
+   "yearly": true
+  },
+  "selecciones": {
+   "name": "Selecciones: otros",
+   "country": "Selecciones",
+   "flag": "🌐",
+   "order": 23,
+   "yearly": true
+  },
+  "efl": {
+   "name": "Championship y EFL",
+   "country": "Inglaterra",
+   "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+   "order": 50
+  },
+  "primerafed": {
+   "name": "Primera Federación",
+   "country": "España",
+   "flag": "🇪🇸",
+   "order": 52
+  }
+ },
+ "sources": [
+  {
+   "label": "LALIGA",
+   "channelId": "UCTv-XvfzLX3i4IGWAm4sbmA",
+   "rules": [
     {
-      "label": "LALIGA",
-      "channelId": "UCTv-XvfzLX3i4IGWAm4sbmA",
-      "rules": [
-        {
-          "comp": "laliga2",
-          "match": "hypermotion"
-        },
-        {
-          "comp": "laliga",
-          "default": true
-        }
-      ]
+     "comp": "laliga2",
+     "match": "hypermotion"
     },
     {
-      "label": "Premier League",
-      "channelId": "UCG5qGWdu8nIRZqJ_GgDwQ-w",
-      "rules": [
-        {
-          "comp": "premier",
-          "default": true
-        }
-      ]
-    },
-    {
-      "label": "Serie A",
-      "channelId": "UCBJeMCIeLQos7wacox4hmLQ",
-      "rules": [
-        {
-          "comp": "seriea",
-          "default": true
-        }
-      ]
-    },
-    {
-      "label": "Bundesliga",
-      "channelId": "UC6UL29enLNe4mqwTfAyeNuw",
-      "rules": [
-        {
-          "comp": "bundesliga2",
-          "match": "bundesliga 2(?!\\d)|2\\. ?bundesliga"
-        },
-        {
-          "comp": "bundesliga",
-          "default": true
-        }
-      ]
-    },
-    {
-      "label": "Ligue 1",
-      "channelId": "UCQsH5XtIc9hONE1BQjucM0g",
-      "rules": [
-        {
-          "comp": "ligue1",
-          "default": true
-        }
-      ]
-    },
-    {
-      "label": "UEFA",
-      "channelId": "UCyGa1YEx9ST66rYrJTGIKOw",
-      "rules": [
-        {
-          "comp": "ucl",
-          "match": "champions league|\\bucl\\b"
-        },
-        {
-          "comp": "uel",
-          "match": "europa league|\\buel\\b"
-        },
-        {
-          "comp": "uecl",
-          "match": "conference league|\\buecl\\b"
-        }
-      ]
+     "comp": "laliga",
+     "default": true
     }
-  ],
-  "country": "ES"
+   ]
+  },
+  {
+   "label": "Premier League",
+   "channelId": "UCG5qGWdu8nIRZqJ_GgDwQ-w",
+   "rules": [
+    {
+     "comp": "premier",
+     "default": true
+    }
+   ]
+  },
+  {
+   "label": "Serie A",
+   "channelId": "UCBJeMCIeLQos7wacox4hmLQ",
+   "rules": [
+    {
+     "comp": "seriea",
+     "default": true
+    }
+   ]
+  },
+  {
+   "label": "Bundesliga",
+   "channelId": "UC6UL29enLNe4mqwTfAyeNuw",
+   "rules": [
+    {
+     "comp": "bundesliga2",
+     "match": "bundesliga 2(?!\\d)|2\\. ?bundesliga"
+    },
+    {
+     "comp": "bundesliga",
+     "default": true
+    }
+   ]
+  },
+  {
+   "label": "Ligue 1",
+   "channelId": "UCQsH5XtIc9hONE1BQjucM0g",
+   "rules": [
+    {
+     "comp": "ligue1",
+     "default": true
+    }
+   ]
+  },
+  {
+   "label": "UEFA",
+   "channelId": "UCyGa1YEx9ST66rYrJTGIKOw",
+   "rules": [
+    {
+     "comp": "ucl",
+     "match": "champions league|\\bucl\\b"
+    },
+    {
+     "comp": "uel",
+     "match": "europa league|\\buel\\b"
+    },
+    {
+     "comp": "uecl",
+     "match": "conference league|\\buecl\\b"
+    }
+   ]
+  },
+  {
+   "label": "LALIGA HYPERMOTION",
+   "channelId": "UCs3Gqvp1tO-nK-XNzFlopsg",
+   "rules": [
+    {
+     "comp": "laliga2",
+     "default": true
+    }
+   ],
+   "requireHighlight": true,
+   "pages": 16
+  },
+  {
+   "label": "Ligue 2",
+   "channelId": "UCvahPKdJhfMHDN0PbJ3nSNg",
+   "rules": [
+    {
+     "comp": "ligue2",
+     "default": true
+    }
+   ],
+   "descRegex": "moments de (.+?) - (.+?) \\((\\d{1,2})-(\\d{1,2})\\)",
+   "descFirst": true
+  },
+  {
+   "label": "EFL",
+   "channelId": "UCCmo_NIuQR5eU4AvBa6sEQQ",
+   "rules": [
+    {
+     "comp": "efl",
+     "default": true
+    }
+   ],
+   "requireHighlight": true
+  },
+  {
+   "label": "DAZN España",
+   "channelId": "UCK-mxP4hLap1t3dp4bPbSBg",
+   "requireHighlight": true,
+   "rules": [
+    {
+     "comp": "premier",
+     "match": "highlights premier league"
+    },
+    {
+     "comp": "laliga2",
+     "match": "highlights laliga hypermotion"
+    },
+    {
+     "comp": "laliga",
+     "match": "highlights laliga ea sports"
+    },
+    {
+     "comp": "seriea",
+     "match": "highlights serie a"
+    },
+    {
+     "comp": "bundesliga",
+     "match": "highlights bundesliga"
+    },
+    {
+     "comp": "ligue1",
+     "match": "highlights ligue 1"
+    },
+    {
+     "comp": "ligaf",
+     "match": "highlights liga f"
+    },
+    {
+     "comp": "mundial_clubes",
+     "match": "mundial de clubes|intercontinental"
+    }
+   ],
+   "pages": 40
+  },
+  {
+   "label": "Selección Española (SEF)",
+   "channelId": "UCJ2F8qpzHRk3RdJZ4YXLbxQ",
+   "requireHighlight": true,
+   "strictTeams": true,
+   "rules": [
+    {
+     "comp": "sub",
+     "match": "sub[- ]?\\d{2}|\\bu[- ]?\\d{2}"
+    },
+    {
+     "comp": "femenino",
+     "match": "femenin|\\bwomen|mujeres|wwc"
+    },
+    {
+     "comp": "eurocopa",
+     "match": "eurocopa|nations league|liga de naciones"
+    },
+    {
+     "comp": "mundial",
+     "match": "mundial"
+    },
+    {
+     "comp": "clasificacion",
+     "match": "clasificaci|amistoso|qualif"
+    },
+    {
+     "comp": "selecciones",
+     "default": true
+    }
+   ],
+   "pages": 24
+  },
+  {
+   "label": "FIFA",
+   "channelId": "UCpcTrCXblq78GZrTUTLWeBw",
+   "requireHighlight": true,
+   "strictTeams": true,
+   "allowUnparsed": true,
+   "rules": [
+    {
+     "comp": "sub",
+     "match": "u-?\\d{2}|sub[- ]?\\d{2}"
+    },
+    {
+     "comp": "femenino",
+     "match": "women"
+    },
+    {
+     "comp": "mundial_clubes",
+     "match": "club world cup|intercontinental"
+    },
+    {
+     "comp": "mundial",
+     "match": "world cup|mundial"
+    }
+   ]
+  },
+  {
+   "label": "CONMEBOL",
+   "channelId": "UCzU8-lZlRfkV3nj0RzAZdrQ",
+   "requireHighlight": true,
+   "strictTeams": true,
+   "rules": [
+    {
+     "comp": "sub",
+     "match": "sub[- ]?\\d{2}|\\bu[- ]?\\d{2}"
+    },
+    {
+     "comp": "femenino",
+     "match": "femenin|women"
+    },
+    {
+     "comp": "americas",
+     "default": true
+    }
+   ]
+  },
+  {
+   "label": "Concacaf",
+   "channelId": "UCqn7r-so0mBLaJTtTms9dAQ",
+   "requireHighlight": true,
+   "strictTeams": false,
+   "rules": [
+    {
+     "comp": "sub",
+     "match": "sub[- ]?\\d{2}|\\bu[- ]?\\d{2}"
+    },
+    {
+     "comp": "femenino",
+     "match": "femenin|women"
+    },
+    {
+     "comp": "americas",
+     "default": true
+    }
+   ]
+  },
+  {
+   "label": "Lega B",
+   "channelId": "UCTR9tmCXHChytTwVravvjfw",
+   "requireHighlight": true,
+   "rules": [
+    {
+     "comp": "serieb",
+     "default": true
+    }
+   ],
+   "pages": 16
+  },
+  {
+   "label": "RFEF",
+   "channelId": "UCQBxzdEPXjy05MtpfbdtMxQ",
+   "requireHighlight": true,
+   "rules": [
+    {
+     "comp": "primerafed",
+     "match": "primera ?federaci"
+    }
+   ],
+   "pages": 24
+  }
+ ],
+ "country": "ES"
 }

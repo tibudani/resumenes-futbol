@@ -43,7 +43,7 @@ const norm = (s) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const KEEP_UPPER = new Set(['FC', 'CF', 'SV', 'AC', 'AS', 'SC', 'UD', 'CD', 'RC', 'RB', 'PSG', 'PSV', 'AFC', 'SSC', 'OGC', 'LOSC', 'FSV', 'VFB', 'VFL', 'TSG', 'HSC', 'US', 'SS', 'RCD', 'CA']);
+const KEEP_UPPER = new Set(['BP', 'UE', 'SD', 'AD', 'FK', 'SK', 'BK', 'IF', 'FF', 'HSV', 'KRC', 'FC', 'CF', 'SV', 'AC', 'AS', 'SC', 'UD', 'CD', 'RC', 'RB', 'PSG', 'PSV', 'AFC', 'SSC', 'OGC', 'LOSC', 'FSV', 'VFB', 'VFL', 'TSG', 'HSC', 'US', 'SS', 'RCD', 'CA']);
 const titleCase = (s) =>
   s
     .split(' ')
@@ -57,13 +57,30 @@ const titleCase = (s) =>
 // ───────────────────────── equipos ─────────────────────────
 
 const teams = JSON.parse(await readFile(join(ROOT, 'teams.json'), 'utf8'));
+const national = JSON.parse(await readFile(join(ROOT, 'national.json'), 'utf8'));
 const aliasMap = new Map();
+const nationalSet = new Set();
 for (const [canon, aliases] of Object.entries(teams)) {
   aliasMap.set(norm(canon), canon);
   for (const a of aliases) aliasMap.set(norm(a), canon);
 }
+for (const [canon, aliases] of Object.entries(national)) {
+  aliasMap.set(norm(canon), canon);
+  nationalSet.add(canon);
+  for (const a of aliases) aliasMap.set(norm(a), canon);
+}
 
 function cleanTeam(raw) {
+  // categoría: "España Sub-21", "Spain U19", "España femenina" -> se canoniza el país y se vuelve a añadir
+  const cat = decode(raw).match(/^(.*?)[\s(-]*\b(?:sub|u)[\s-]?(\d{2})\)?\s*$|^(.*?)\s+\(?(?:femenin[oa]|women'?s?)\)?\s*$/i);
+  if (cat) {
+    const base = cat[1] ?? cat[3];
+    const suf = cat[2] ? ` Sub-${cat[2]}` : ' (F)';
+    if (base && base.trim()) {
+      const k = norm(base.trim());
+      if (aliasMap.has(k) && nationalSet.has(aliasMap.get(k))) return aliasMap.get(k) + suf;
+    }
+  }
   let t = decode(raw)
     .replace(/\b20\d{2}\s*[/\-–]\s*\d{2,4}\b/g, '')
     .replace(/[()[\]"“”]/g, '')
@@ -81,9 +98,9 @@ function cleanTeam(raw) {
 // ───────────────────────── análisis de títulos ─────────────────────────
 
 const EXCLUDE =
-  /rueda de prensa|press conference|conferenza|conf[ée]rence de presse|previa|preview|anteprima|entrevista|interview|reacci[oó]n|post-?match|best of|\btop \d|mejores|every goal|goals from|fan ?cam|partido completo|full match|en directo|\blive\b|trailer|podcast|\bfpl\b|\bquiz\b|#shorts|\bshorts?\b|an[aá]lisis|analysis|bonus|training|entrenamiento|goles de la jornada|best goals|compilation|classic/i;
+  /rueda de prensa|press conference|conferenza|conf[ée]rence de presse|previa|preview|anteprima|entrevista|interview|reacci[oó]n|post-?match|best of|\btop \d|mejores|every goal|goals from|fan ?cam|partido completo|full match|en directo|\blive\b|trailer|podcast|\bfpl\b|\bquiz\b|#shorts|\bshorts?\b|an[aá]lisis|analysis|bonus|training|entrenamiento|goles de la jornada|best goals|compilation|classic|f[úu]tbol sala|futsal|baloncesto|\bnba\b|liga endesa/i;
 
-const SCORE = String.raw`\(?(\d{1,2})\s*[-–:]\s*(\d{1,2})\)?`;
+const SCORE = String.raw`[(\[]?(\d{1,2})\s*[-–:]\s*(\d{1,2})[)\]]?`;
 const RE_SCORE_MID = new RegExp(String.raw`^(.+?)\s+${SCORE}\s+(.+)$`);
 const RE_SCORE_END = new RegExp(String.raw`^(.+?)\s*[-–]\s*(.+?)\s+${SCORE}$`);
 const RE_VS = new RegExp(String.raw`^(.+?)\s+(?:vs\.?|v\.?|contre|gegen)\s+(.+?)(?:\s+${SCORE})?$`, 'i');
@@ -94,6 +111,9 @@ const goodTeam = (t) => t && t.length >= 2 && t.length <= 32 && !BAD_TEAM.test(t
 
 function parseSegment(seg) {
   seg = decode(seg).trim();
+  // "Extended Highlights: Shrewsbury Town vs Port Vale" -> "Shrewsbury Town vs Port Vale"
+  seg = seg.replace(/^(extended\s+|full\s+)?(highlights?|resumen(\s+y\s+goles)?|goals?)\s*[:\-–]\s*/i, '');
+  seg = seg.replace(/^(resumen|highlights?)\s+[^\p{L}\p{N}]+\s*/iu, '');
   // "Udinese vs. Frosinone: Extended Highlights" -> "Udinese vs. Frosinone"
   const cut = seg.replace(/\s*[:\-–]?\s*(extended\s+|cinematic\s+)?(highlights?|resumen|goals?|cinematic)\b.*$/i, '').trim();
   if (cut.length > 4) seg = cut;
@@ -106,10 +126,16 @@ function parseSegment(seg) {
   return null;
 }
 
+const MATCHDAY_PRE = /(\d{1,2})\s*(?:[èe]me|[èe]re|er|e|º|ª|a)?\s*(?:journ[ée]e|jornada|giornata|spieltag|fecha)\b/i;
 const MATCHDAY = /(?:jornada|matchday|matchweek|week|round|md|spieltag|giornata|journ[ée]e|\bj)\s*\.?\s*(\d{1,2})\b/i;
 const HIGHLIGHT_WORD = /resumen|highlights?|resumo|sintesi|r[ée]sum[ée]|zusammenfassung|goles|\bgoals\b/i;
 
-function seasonOf(title, iso) {
+let COMPS = {};
+function seasonOf(title, iso, comp) {
+  if (COMPS[comp]?.yearly) {
+    const y = title.match(/\b(20\d{2})\b/);
+    return y ? y[1] : String(new Date(iso).getUTCFullYear());
+  }
   const m = title.match(/\b(20\d{2})\s*[/\-–]\s*(\d{2,4})\b/);
   if (m) return `${m[1]}/${m[2].slice(-2)}`;
   const d = new Date(iso);
@@ -118,7 +144,7 @@ function seasonOf(title, iso) {
   return `${start}/${String(start + 1).slice(-2)}`;
 }
 
-function parseTitle(rawTitle, source, publishedAt) {
+function parseTitle(rawTitle, source, publishedAt, desc = '') {
   const title = decode(rawTitle).trim();
   if (EXCLUDE.test(title)) return { skip: 'excluido' };
 
@@ -133,33 +159,51 @@ function parseTitle(rawTitle, source, publishedAt) {
 
   if (source.requireHighlight && !HIGHLIGHT_WORD.test(title)) return { skip: 'no es resumen' };
 
-  const segs = title.split(/\s*[|｜]\s*/);
+  const segs = title.split(/\s*[|｜]\s*|\s+[Il]\s+/);
   let parsed = null;
-  for (const s of segs) {
+  if (source.descFirst && source.descRegex && desc) {
+    const m = desc.match(new RegExp(source.descRegex, 'i'));
+    if (m) parsed = { h: m[1], a: m[2], sc: [+m[3], +m[4]] };
+  }
+  for (const s of parsed ? [] : segs) {
     parsed = parseSegment(s);
     if (parsed && goodTeam(cleanTeam(parsed.h)) && goodTeam(cleanTeam(parsed.a))) break;
     parsed = null;
   }
-  if (!parsed) return { skip: 'sin partido' };
+  // Plan B: algunos canales (Ligue 2) sólo ponen los equipos en la descripción
+  if (!parsed && source.descRegex && desc) {
+    const m = desc.match(new RegExp(source.descRegex, 'i'));
+    if (m) parsed = { h: m[1], a: m[2], sc: [+m[3], +m[4]] };
+  }
+  const mdm = title.match(MATCHDAY) || title.match(MATCHDAY_PRE);
+  const base = { c: comp, s: seasonOf(title, publishedAt, comp), md: mdm ? +mdm[1] : null };
 
-  const h = cleanTeam(parsed.h);
-  const a = cleanTeam(parsed.a);
-  if (norm(h) === norm(a)) return { skip: 'equipos iguales' };
-
-  // Debe parecer un resumen: palabra clave o resultado/jornada en el título
-  if (!HIGHLIGHT_WORD.test(title) && !parsed.sc && !MATCHDAY.test(title)) return { skip: 'no es resumen' };
-
-  const md = title.match(MATCHDAY);
-  return {
-    video: {
-      c: comp,
-      s: seasonOf(title, publishedAt),
-      h,
-      a,
-      sc: parsed.sc,
-      md: md ? +md[1] : null,
-    },
-  };
+  let h = null;
+  let a = null;
+  if (parsed) {
+    h = cleanTeam(parsed.h);
+    a = cleanTeam(parsed.a);
+    if (norm(h) === norm(a)) return { skip: 'equipos iguales' };
+    const nat = (x) => nationalSet.has(x.replace(/ (Sub-\d{2}|\(F\))$/, ''));
+    if (source.strictTeams && !(nat(h) && nat(a))) h = a = null;
+  }
+  if (h && a && nationalSet.has(h) && nationalSet.has(a)) {
+    // selecciones: la categoría sale del título ("U-17", "Sub-21", "Women's")
+    const cm = title.match(/(?:\bsub|\bu)[- ]?(\d{2})\b/i);
+    const suf = cm ? ` Sub-${cm[1]}` : /femenin|women|wwc|mujeres/i.test(title) ? ' (F)' : '';
+    h += suf;
+    a += suf;
+  }
+  if (h && a) {
+    // Debe parecer un resumen: palabra clave o resultado/jornada en el título
+    if (!HIGHLIGHT_WORD.test(title) && !parsed.sc && !MATCHDAY.test(title)) return { skip: 'no es resumen' };
+    return { video: { ...base, h, a, sc: parsed.sc } };
+  }
+  // Sin equipos reconocibles: sólo en canales que lo permiten y si el título dice que es un resumen
+  if (source.allowUnparsed && /resumen|highlights?|r[ée]sum[ée]/i.test(title)) {
+    return { video: { ...base, h: null, a: null, sc: null } };
+  }
+  return { skip: 'sin partido' };
 }
 
 // ───────────────────────── descarga de YouTube ─────────────────────────
@@ -173,16 +217,17 @@ async function fetchRss(channelId) {
     const id = block.match(/<yt:videoId>([^<]+)</)?.[1];
     const title = block.match(/<title>([^<]*)</)?.[1];
     const published = block.match(/<published>([^<]+)</)?.[1];
-    if (id && title && published) out.push({ id, title, published });
+    const desc = block.match(/<media:description>([^<]*)</)?.[1] || '';
+    if (id && title && published) out.push({ id, title, published, desc: decode(desc) });
   }
   return out;
 }
 
-async function fetchApi(channelId) {
+async function fetchApi(channelId, pages = PAGES) {
   const playlistId = 'UU' + channelId.slice(2); // lista de "subidas" del canal
   const out = [];
   let pageToken = '';
-  for (let p = 0; p < PAGES; p++) {
+  for (let p = 0; p < pages; p++) {
     const url =
       'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50' +
       `&playlistId=${playlistId}&key=${API_KEY}` +
@@ -193,7 +238,7 @@ async function fetchApi(channelId) {
     for (const it of json.items || []) {
       const sn = it.snippet;
       if (!sn || /^(private|deleted) video$/i.test(sn.title)) continue;
-      out.push({ id: sn.resourceId.videoId, title: sn.title, published: sn.publishedAt });
+      out.push({ id: sn.resourceId.videoId, title: sn.title, published: sn.publishedAt, desc: sn.description || '' });
     }
     pageToken = json.nextPageToken || '';
     if (!pageToken) break;
@@ -204,6 +249,7 @@ async function fetchApi(channelId) {
 // ───────────────────────── proceso principal ─────────────────────────
 
 const config = JSON.parse(await readFile(join(ROOT, 'channels.json'), 'utf8'));
+COMPS = config.competitions;
 const dataPath = join(ROOT, 'videos.json');
 let existing = { videos: [] };
 try {
@@ -222,7 +268,7 @@ let failures = 0;
 for (const source of config.sources) {
   let items = [];
   try {
-    items = API_KEY ? await fetchApi(source.channelId) : await fetchRss(source.channelId);
+    items = API_KEY ? await fetchApi(source.channelId, source.pages && BACKFILL ? Math.min(PAGES, source.pages) : PAGES) : await fetchRss(source.channelId);
   } catch (e) {
     failures++;
     console.error(`✗ ${source.label}: ${e.message}`);
@@ -231,7 +277,7 @@ for (const source of config.sources) {
   let ok = 0;
   const dropped = {};
   for (const it of items) {
-    const r = parseTitle(it.title, source, it.published);
+    const r = parseTitle(it.title, source, it.published, it.desc);
     if (r.skip) {
       dropped[r.skip] = (dropped[r.skip] || 0) + 1;
       if (DEBUG && r.skip === 'sin partido') console.log(`   · descartado: ${decode(it.title)}`);
@@ -273,10 +319,25 @@ async function checkAvailability(list) {
 
 const videos = [...byId.values()].sort((a, b) => (a.d < b.d ? 1 : -1));
 await checkAvailability(videos);
+
+// ── Duplicados: el mismo partido en varios canales (p. ej. LaLiga y DAZN) → se muestra uno ──
+const prio = new Map(config.sources.map((s, i) => [s.label, i]));
+const groups = new Map();
+for (const v of videos) {
+  delete v.x;
+  if (!v.h || !v.a) continue;
+  const key = [v.c, v.s, v.h, v.a, v.sc ? v.sc.join('-') : v.md ?? ''].join('|');
+  (groups.get(key) || groups.set(key, []).get(key)).push(v);
+}
+for (const g of groups.values()) {
+  if (g.length < 2) continue;
+  g.sort((p, q) => (!!p.b - !!q.b) || ((p.e === 0) - (q.e === 0)) || ((prio.get(p.ch) ?? 99) - (prio.get(q.ch) ?? 99)));
+  for (const v of g.slice(1)) v.x = 1;
+}
 await writeFile(
   dataPath,
   JSON.stringify({ updated: new Date().toISOString(), videos }),
 );
 await writeFile(join(ROOT, 'competitions.json'), JSON.stringify(config.competitions));
-console.log(`Total: ${videos.length} resúmenes (${added} nuevos), ${videos.filter((v) => v.b).length} bloqueados en ${COUNTRY}.`);
+console.log(`Total: ${videos.length} resúmenes (${added} nuevos), ${videos.filter((v) => v.b).length} bloqueados, ${videos.filter((v) => v.x).length} duplicados ocultos en ${COUNTRY}.`);
 if (failures === config.sources.length) process.exit(1);

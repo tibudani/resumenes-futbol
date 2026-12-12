@@ -63,7 +63,7 @@
     fill(els.season, seasons.map((s) => [s, s]), 'Todas', keep.season);
 
     const bySeason = byComp.filter((v) => !els.season.value || v.s === els.season.value);
-    const teamNames = [...new Set(bySeason.flatMap((v) => [v.h, v.a]))].sort((a, b) => a.localeCompare(b, 'es'));
+    const teamNames = [...new Set(bySeason.flatMap((v) => [v.h, v.a]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
     fill(els.team, teamNames.map((t) => [t, t]), 'Todos', keep.team);
 
     const byTeam = bySeason.filter((v) => !els.team.value || v.h === els.team.value || v.a === els.team.value);
@@ -97,13 +97,13 @@
     const hide = els.nospoil.checked;
     const sc = hide ? null : v.sc;
     const score = sc ? `${sc[0]} – ${sc[1]}` : 'vs';
-    return `<button class="card" type="button" data-id="${v.id}" aria-label="Ver resumen: ${esc(v.h)} contra ${esc(v.a)}">
+    return `<button class="card" type="button" data-id="${v.id}" aria-label="Ver resumen: ${esc(v.h && v.a ? v.h + ' contra ' + v.a : v.t)}">
       <div class="thumb${hide ? ' hidden' : ''}">
         ${hide ? '<span aria-hidden="true">⚽</span>' : `<img loading="lazy" decoding="async" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg">`}
         <div class="play"><i aria-hidden="true">▶</i></div>
       </div>
       <div class="body">
-        <div class="match"><span class="h">${esc(v.h)}</span><span class="score${sc ? '' : ' none'}">${score}</span><span class="a">${esc(v.a)}</span></div>
+        ${v.h && v.a ? `<div class="match"><span class="h">${esc(v.h)}</span><span class="score${sc ? '' : ' none'}">${score}</span><span class="a">${esc(v.a)}</span></div>` : `<div class="match"><span class="h">${esc(hide ? 'Resumen del partido' : v.t)}</span></div>`}
         <div class="meta">
           <span class="chip comp">${esc(c ? c.flag + ' ' + c.name : v.c)}</span>
           <span class="chip">${esc(v.s)}</span>
@@ -131,7 +131,7 @@
     if (v.e === 0) { window.open(`https://www.youtube.com/watch?v=${id}`, '_blank', 'noopener'); return; }
     lastFocus = document.activeElement;
     els.player.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-    els.mTitle.textContent = `${v.h}${v.sc && !els.nospoil.checked ? ` ${v.sc[0]}–${v.sc[1]} ` : ' vs '}${v.a}`;
+    els.mTitle.textContent = v.h && v.a ? `${v.h}${v.sc && !els.nospoil.checked ? ` ${v.sc[0]}–${v.sc[1]} ` : ' vs '}${v.a}` : els.nospoil.checked ? 'Resumen del partido' : v.t;
     els.mMeta.textContent = `${comps[v.c]?.name || v.c} · ${v.s}${v.md ? ' · Jornada ' + v.md : ''} · ${fmtDate(v.d)} · ${v.ch}`;
     els.mYt.href = `https://www.youtube.com/watch?v=${id}`;
     els.modal.hidden = false;
@@ -181,7 +181,7 @@
         fetch('videos.json', { cache: 'no-cache' }).then((r) => r.json()),
         fetch('competitions.json', { cache: 'no-cache' }).then((r) => r.json()),
       ]);
-      videos = (v.videos || []).filter((x) => !x.b); // oculta los bloqueados en tu país
+      videos = (v.videos || []).filter((x) => !x.b && !x.x); // oculta bloqueados en tu país y duplicados
       comps = c || {};
       els.updated.textContent = v.updated
         ? `${videos.length.toLocaleString('es-ES')} resúmenes · actualizado el ${new Date(v.updated).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })}`
